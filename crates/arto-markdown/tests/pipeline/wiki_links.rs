@@ -49,3 +49,19 @@ fn a_url_in_a_wiki_label_does_not_become_a_second_link() {
     assert_eq!(html.matches("<a ").count(), 1, "{html}");
     assert!(html.contains("see https://other.com now</a>"), "{html}");
 }
+
+#[test]
+fn a_wiki_link_in_a_footnote_becomes_a_document_link() {
+    let html = render("Text.[^1]\n\n[^1]: See [[Other]].\n");
+
+    assert!(html.contains(r#"data-md-link="Other.md""#), "{html}");
+}
+
+#[test]
+fn a_wiki_link_after_an_escaped_pipe_in_a_cell_becomes_a_document_link() {
+    // The escape shortens the cell's text by one byte, which must not shift
+    // where the link is looked up in the source.
+    let html = render("| A |\n| - |\n| `a \\| b` [[Other]] |\n");
+
+    assert!(html.contains(r#"data-md-link="Other.md""#), "{html}");
+}

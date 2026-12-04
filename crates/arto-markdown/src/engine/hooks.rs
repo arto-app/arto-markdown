@@ -114,15 +114,6 @@ impl<'a> ArtoHooks<'a> {
 
     /// Whether the link at `span` was written as `[[target]]` — see
     /// [`super::wiki::is_wiki_link`].
-    ///
-    /// One construct escapes this: a table cell holding an escaped `\|`
-    /// reports the spans inside it one byte early per escape
-    /// (ubugeeei-prod/ox-content#1363), so the link is not recognised and
-    /// its target keeps the name it was written with instead of gaining
-    /// `.md`. A wiki link inside a footnote definition misses for another
-    /// reason — that content never reaches a hook at all
-    /// (ubugeeei-prod/ox-content#1362), which costs the math and Mermaid
-    /// containers there as well.
     fn is_wiki_link(&self, span: Span) -> bool {
         super::wiki::is_wiki_link(self.source, span.start as usize, span.end as usize)
     }

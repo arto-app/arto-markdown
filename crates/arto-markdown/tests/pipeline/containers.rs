@@ -145,3 +145,22 @@ fn html_embed_block_becomes_a_preprocessed_pre() {
     assert!(!html.contains(r#"<div class="box">"#), "{html}");
     assert!(!html.contains("language-html-embed"), "{html}");
 }
+
+#[test]
+fn containers_in_a_footnote_are_preprocessed_too() {
+    let html = render(indoc! {"
+        Text.[^1]
+
+        [^1]: Inline $x$.
+
+            ```mermaid
+            graph TD
+            ```
+    "});
+
+    assert!(
+        html.contains(r#"class="preprocessed-math-inline""#),
+        "{html}"
+    );
+    assert!(html.contains(r#"class="preprocessed-mermaid""#), "{html}");
+}
