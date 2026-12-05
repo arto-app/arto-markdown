@@ -30,10 +30,10 @@ include = [
 base64.workspace = true
 html-escape.workspace = true
 lol_html.workspace = true
-ox_content_allocator = "3.1.0"
-ox_content_ast = "3.1.0"
-ox_content_parser = "3.1.0"
-ox_content_renderer = "3.1.0"
+ox_content_allocator = "3.10.2"
+ox_content_ast = "3.10.2"
+ox_content_parser = "3.10.2"
+ox_content_renderer = "3.10.2"
 serde.workspace = true
 schemars = { workspace = true, optional = true }
 serde_yaml_ng = "0.10"

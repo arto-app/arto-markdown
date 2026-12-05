@@ -186,13 +186,18 @@ fn columns_count_characters_rather_than_bytes() {
 
 #[test]
 fn a_footnote_lists_the_links_it_renders() {
-    // A wiki link inside a footnote renders with its target as written, so
-    // it opens a document only when the target names one with its extension.
     let found = paths(indoc! {"
         Text.[^1]
 
         [^1]: See [the guide](guide.md), [[Other]] and [[Notes.md]].
     "});
 
-    assert_eq!(found, vec!["guide.md", "Notes.md"]);
+    assert_eq!(found, vec!["guide.md", "Other.md", "Notes.md"]);
+}
+
+#[test]
+fn a_wiki_link_after_an_escaped_pipe_in_a_cell_is_listed() {
+    let found = paths("| A |\n| - |\n| `a \\| b` [[Other]] |\n");
+
+    assert_eq!(found, vec!["Other.md"]);
 }
