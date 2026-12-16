@@ -145,6 +145,10 @@ function observerOrNull(): IntersectionObserver | null {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             eligible.add(entry.target);
+          } else if (!entry.target.isConnected) {
+            // Reported out of view because it left the document: it never
+            // comes back into view, so waiting for that would hold it forever.
+            cancel(entry.target);
           } else {
             eligible.delete(entry.target);
           }
@@ -338,6 +342,31 @@ export function whenNearViewport(element: Element, job: Job): void {
   }
   pending.set(element, job);
   io.observe(element);
+  schedulePrune();
+}
+
+let pruneScheduled = false;
+
+/**
+ * Prune once the task registering blocks is done.
+ *
+ * Registering is what a host does when it shows something new, which is
+ * when what it showed before has gone; a host that never calls [`prune`]
+ * would otherwise keep every block of every document it replaced, since a
+ * removed block a reader never reached is not reported again. Once per
+ * task rather than per block, since one render registers every block of
+ * its document; and after the task rather than now, so that a block put in
+ * the document right after it is registered is still there to keep.
+ */
+function schedulePrune(): void {
+  if (pruneScheduled) {
+    return;
+  }
+  pruneScheduled = true;
+  queueMicrotask(() => {
+    pruneScheduled = false;
+    prune();
+  });
 }
 
 /** Whether `element` is waiting to be rendered. */

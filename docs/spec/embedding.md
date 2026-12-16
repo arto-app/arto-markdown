@@ -139,7 +139,8 @@ document costs what is on screen.
 
 Calling `render` again on the same viewer after the host replaced its content
 — a file changed on disk — draws the new content; what was drawn already is
-left as it is. A viewer taken out of the page is forgotten. The bundles the
+left as it is. A viewer taken out of the page, and a block taken out before
+it was drawn, are forgotten without the host saying so. The bundles the
 new content needs are the host's to load first: the render of a document that
 gained its first diagram or formula names the library it now needs, and what
 a missing bundle would draw is left undrawn.

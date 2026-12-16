@@ -166,6 +166,44 @@ describe("whenNearViewport", () => {
     expect(viewportQueue.isPending(element)).toBe(false);
   });
 
+  test("forgets an element that left the document before it came into view", () => {
+    // An observer reports a removed block as out of view, and out of view is
+    // where a block waits; one that is gone has nothing left to wait for.
+    const element = div();
+    viewportQueue.whenNearViewport(element, vi.fn());
+
+    element.remove();
+    notify([{ target: element, isIntersecting: false }]);
+
+    expect(viewportQueue.isPending(element)).toBe(false);
+    expect(observed.has(element)).toBe(false);
+  });
+
+  test("forgets the blocks of a replaced document once new blocks are registered", async () => {
+    // A host that replaces what it shows, a reply streamed in, say, need not
+    // prune: the blocks it threw away never come into view to be dropped.
+    const gone = div();
+    viewportQueue.whenNearViewport(gone, vi.fn());
+    gone.remove();
+
+    const kept = div();
+    viewportQueue.whenNearViewport(kept, vi.fn());
+    await Promise.resolve();
+
+    expect(viewportQueue.isPending(gone)).toBe(false);
+    expect(observed.has(gone)).toBe(false);
+    expect(viewportQueue.isPending(kept)).toBe(true);
+  });
+
+  test("keeps a block registered before it is put in the document in the same task", async () => {
+    const block = document.createElement("div");
+    viewportQueue.whenNearViewport(block, vi.fn());
+    document.body.append(block);
+    await Promise.resolve();
+
+    expect(viewportQueue.isPending(block)).toBe(true);
+  });
+
   test("observes against the scroll container it was told the document lives in", () => {
     const content = document.createElement("div");
     content.className = "content";
