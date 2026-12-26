@@ -39,10 +39,12 @@ Markdown to HTML, and the frontend that draws it, for any host.
 
 Run `just ci` before reporting a change as done. It checks formatting
 (rustfmt, oxfmt, nixfmt), lints (clippy, oxlint, tsc), builds the renderer for
-wasm32, runs every test (sample snapshots included), and checks the rustdoc,
-feature combinations, advisories and licenses, unused dependencies, the crate
-package, the release stamp, the documentation's links and the workflow files.
-CI runs the same recipe.
+wasm32, type-checks it for macOS, runs every test (sample snapshots included),
+and checks the rustdoc, feature combinations, advisories and licenses, unused
+dependencies, the crate package, the release stamp, the documentation's links
+and the workflow files. CI runs the same recipe on Linux. The tests run on
+macOS only on request, by the **macOS** workflow; start it for a change that
+could behave differently there.
 
 `just fmt` formats everything `just ci` checks.
 

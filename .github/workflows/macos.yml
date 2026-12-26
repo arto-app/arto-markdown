@@ -1,0 +1,28 @@
+name: "macOS"
+
+# The tests on macOS, by hand: nothing in this repository is written for macOS
+# alone, and its runners are too scarce to spend on every push. The rest of
+# the gate does not depend on the OS, and ci.yml runs it on Linux.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: nixbuild/nix-quick-install-action@v35
+      - uses: nicknovitski/nix-develop@v1
+      - uses: Swatinem/rust-cache@v2
+      - run: just test
