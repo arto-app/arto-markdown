@@ -22,14 +22,11 @@ permissions:
 
 jobs:
   # The whole gate, in the devShell the flake describes, so a failure here is
-  # reproduced by the same recipe on a developer's machine.
+  # reproduced by the same recipe on a developer's machine. macOS is compiled
+  # for from here; its tests run on request, in macos.yml.
   ci:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,7 +40,7 @@ jobs:
 
   # Windows has no Nix, so the tools come from their own installers. It runs
   # the tests, not the whole gate: formatting, lints, advisories and the
-  # documentation checks do not depend on the OS, and the legs above run them.
+  # documentation checks do not depend on the OS, and the job above runs them.
   windows:
     runs-on: windows-latest
     timeout-minutes: 30

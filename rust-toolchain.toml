@@ -2,5 +2,6 @@
 channel = "1.99.0"
 components = ["rustfmt", "clippy", "rust-src", "rust-analyzer"]
 profile = "minimal"
-# The renderer is also built for the browser; `just wasm` checks it.
-targets = ["wasm32-unknown-unknown"]
+# The renderer is also built for the browser, which `just wasm` checks, and for
+# macOS, which `just darwin` checks from any system.
+targets = ["wasm32-unknown-unknown", "aarch64-apple-darwin"]

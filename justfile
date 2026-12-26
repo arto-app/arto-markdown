@@ -61,6 +61,11 @@ check: assets wasm-package
 wasm:
     cargo clippy -p arto-markdown -p arto-markdown-wasm --target wasm32-unknown-unknown -- -D warnings
 
+# Type-check for macOS from any system: CI runs no macOS machine for a pull
+# request. Checked rather than built, as linking would take Apple's SDK.
+darwin: assets
+    cargo check --workspace --all-targets --all-features --target aarch64-apple-darwin
+
 # Run every test: the crate's (sample snapshots included) and the frontend's.
 test: assets wasm-package
     cargo test --workspace --all-targets --all-features
@@ -115,4 +120,4 @@ workflows:
     zizmor --min-severity low --config .github/zizmor.yml .
 
 # Everything CI runs.
-ci: fmt-check check wasm test languages-check doc features deny machete package stamp-check docs workflows
+ci: fmt-check check wasm darwin test languages-check doc features deny machete package stamp-check docs workflows
