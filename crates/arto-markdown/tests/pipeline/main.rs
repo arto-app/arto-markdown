@@ -15,6 +15,7 @@ use std::path::Path;
 mod alerts;
 mod containers;
 mod errors;
+mod file_links;
 mod files;
 mod images;
 mod libraries;

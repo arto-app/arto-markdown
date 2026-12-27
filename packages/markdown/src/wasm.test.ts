@@ -76,6 +76,19 @@ describe("the WebAssembly renderer", () => {
     expect(html).toContain('data-md-link="./gone.md" class="md-link md-link-missing"');
   });
 
+  it("links to the document a file: URL names, whatever becomes of raw HTML", () => {
+    const markdown = "[x](file:///notes/%E8%A8%AD%E8%A8%88%20a.md#part) [y](file:///notes/b.rs)\n";
+
+    for (const rawHtml of ["allow", "filter", "escape"] as const) {
+      for (const draw of [render, renderDetached]) {
+        const { html } = draw(markdown, "/docs/a.md", { rawHtml });
+
+        expect(html).toContain('data-md-link="/notes/設計 a.md#part"');
+        expect(html).toContain('data-md-link="/notes/b.rs" class="md-link md-link-invalid"');
+      }
+    }
+  });
+
   it("inlines an image the host's files hold", () => {
     const files = memoryFiles({ "/notes/pic.png": png });
 
