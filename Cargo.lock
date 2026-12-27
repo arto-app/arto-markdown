@@ -705,9 +705,9 @@ dependencies = [
 
 [[package]]
 name = "indoc"
-version = "2.0.8"
+version = "2.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a37b2691796cffeb8a8cd305ac66e65841559f147f4e63231d0eafa4db5384d1"
+checksum = "76e7217d10630ccd0e2f599fb4093264334839c620648a103ac60b863438b05d"
 dependencies = [
  "rustversion",
 ]
@@ -828,27 +828,27 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "ox_content_allocator"
-version = "3.15.0"
+version = "3.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "52c8843f23a7d80a5d2086fc9d2d11573aaa0afa324e1af5332a5fe0c0f8c8a2"
+checksum = "2b46457508ead6eb659563244fc9d5c764ef816e502c7dee74ab6dd1d55423b4"
 dependencies = [
  "bumpalo",
 ]
 
 [[package]]
 name = "ox_content_ast"
-version = "3.15.0"
+version = "3.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9fe75d0cec1e52b3014e1e4312e227536975ad1890567304508e3d43d29f1671"
+checksum = "0281fd00136be7903dcc4fb6d3f1f6de988db81d6cc985856c0cc06c02736db0"
 dependencies = [
  "ox_content_allocator",
 ]
 
 [[package]]
 name = "ox_content_parser"
-version = "3.15.0"
+version = "3.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4766fa8b5ab4e99c7ccc3b6c334ec2514fec18f1e3b4dddb7dafdecb8031dc0a"
+checksum = "82b54c825958701c9df8c463e143a848ac05d7957e102a791176a1188151c598"
 dependencies = [
  "compact_str",
  "memchr",
@@ -861,9 +861,9 @@ dependencies = [
 
 [[package]]
 name = "ox_content_renderer"
-version = "3.15.0"
+version = "3.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba15bae301bc43d843b10c155c4a33ef5802e594f725d1421ee7c11054ef2b2e"
+checksum = "4a8eb9b701df9d8d1a7185ce5d0bdbd7996f8d8efa05951fdca942a75d998a4b"
 dependencies = [
  "compact_str",
  "memchr",
