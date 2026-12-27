@@ -1,5 +1,6 @@
 //! Render hooks: the Mermaid, math and HTML embed containers, headings that
-//! carry an attribute block, wiki links, and GitHub video attachments.
+//! carry an attribute block, wiki links, `file:` links, and GitHub video
+//! attachments.
 //!
 //! Everything else falls through to the built-in renderer. The
 //! `preprocessed-*` containers hold the source text twice — escaped as the
@@ -11,7 +12,9 @@
 //! A heading the parser read a `{#id .class}` block off is rendered here so
 //! that the id can be marked as one the document asked for by name; a wiki
 //! link is rendered here so that its target resolves to a Markdown document
-//! (see [`super::wiki`]).
+//! (see [`super::wiki`]). A `file:` link is rendered here because the engine,
+//! told to escape raw HTML, also blanks every href whose scheme is not on its
+//! own list, and `file:` is not.
 
 use ox_content_ast::{Heading, Link, Node, Span};
 use ox_content_renderer::{slugify_heading, HtmlRenderContext, HtmlRenderControl, HtmlRenderHooks};
@@ -21,12 +24,12 @@ pub(super) struct ArtoHooks<'a> {
     /// The document body, to tell a wiki link from an ordinary one: both are
     /// link nodes, and only the source says which syntax wrote them.
     source: &'a str,
-    /// Set while a wiki link's label is being rendered. The built-in link
+    /// Set while the label of a link rendered here is. The built-in link
     /// renderer suppresses URL autolinking inside an anchor through renderer
     /// state no hook can reach, so the label's text is written here instead;
     /// otherwise a bare URL in the label becomes a second `<a>` nested in
     /// the one this hook opened.
-    in_wiki_label: bool,
+    in_label: bool,
     /// Whether a ` ```html-embed ` fence is drawn rather than shown as code.
     html_embed: bool,
 }
@@ -35,7 +38,7 @@ impl<'a> ArtoHooks<'a> {
     pub(super) fn new(source: &'a str, html_embed: bool) -> Self {
         Self {
             source,
-            in_wiki_label: false,
+            in_label: false,
             html_embed,
         }
     }
@@ -59,7 +62,10 @@ impl HtmlRenderHooks for ArtoHooks<'_> {
                 None => HtmlRenderControl::Default,
             },
             Node::Link(link) if self.is_wiki_link(link.span) => self.render_wiki_link(link, cx),
-            Node::Text(text) if self.in_wiki_label => {
+            Node::Link(link) if crate::urls::is_file_url(link.url) => {
+                self.render_file_link(link, cx)
+            }
+            Node::Text(text) if self.in_label => {
                 cx.write_escaped(text.value);
                 HtmlRenderControl::Handled
             }
@@ -131,11 +137,36 @@ impl<'a> ArtoHooks<'a> {
         cx.write("<a href=\"");
         cx.write_attribute_escaped(&super::wiki::href(link.url));
         cx.write("\">");
-        let enclosing = std::mem::replace(&mut self.in_wiki_label, true);
-        cx.render_nodes(&link.children, self);
-        self.in_wiki_label = enclosing;
+        self.render_label(link, cx);
         cx.write("</a>");
         HtmlRenderControl::Handled
+    }
+
+    /// Render a link to a `file:` URL as the built-in renderer does one whose
+    /// scheme it accepts.
+    fn render_file_link(
+        &mut self,
+        link: &Link<'_>,
+        cx: &mut HtmlRenderContext<'_>,
+    ) -> HtmlRenderControl {
+        cx.write("<a href=\"");
+        cx.write_url_escaped(link.url);
+        cx.write("\"");
+        if let Some(title) = link.title {
+            cx.write(" title=\"");
+            cx.write_escaped(title);
+            cx.write("\"");
+        }
+        cx.write(">");
+        self.render_label(link, cx);
+        cx.write("</a>");
+        HtmlRenderControl::Handled
+    }
+
+    fn render_label(&mut self, link: &Link<'_>, cx: &mut HtmlRenderContext<'_>) {
+        let enclosing = std::mem::replace(&mut self.in_label, true);
+        cx.render_nodes(&link.children, self);
+        self.in_label = enclosing;
     }
 
     /// Render a heading whose `{#id .class}` block the parser lifted onto the

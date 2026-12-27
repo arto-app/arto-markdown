@@ -11,6 +11,8 @@
 //! - [`has_foreign_scheme`]: does this href address something other than a
 //!   file? Asked of a link, and of a `srcset` candidate that could not be
 //!   resolved. `file:` and a Windows drive letter (`C:`) are files.
+//! - [`is_file_url`]: is this href written as a `file:` URL, whether or not it
+//!   names a file here? Asked of a link the engine would refuse for its scheme.
 //! - [`needs_no_resolution`]: is this image reference loadable as written?
 //!   Only `http:`, `https:` and `data:` are; anything else is tried as a
 //!   path, so a file named `shot:1.png` is still found.
@@ -67,6 +69,12 @@ pub(crate) fn has_foreign_scheme(href: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
         && !scheme.eq_ignore_ascii_case("file")
+}
+
+/// Whether `href` is written with the `file:` scheme, in either case.
+pub(crate) fn is_file_url(href: &str) -> bool {
+    href.split_once(':')
+        .is_some_and(|(scheme, _)| scheme.eq_ignore_ascii_case("file"))
 }
 
 /// `written` percent-decoded, or `None` when decoding changes nothing or does

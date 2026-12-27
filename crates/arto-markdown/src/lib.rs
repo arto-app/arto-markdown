@@ -146,10 +146,11 @@
 //! with an inline `onmousedown` that calls
 //! `window.handleMarkdownLinkClick(path, button)`, which the app installs
 //! in `crates/arto/src/components/content/file_viewer.rs`. `data-md-link`
-//! keeps the href as written, fragment included, and the app splits off
-//! the fragment and scrolls to that heading after opening the file. Links
-//! to files that are not Markdown add `md-link-invalid`; links to Markdown
-//! files that do not exist add `md-link-missing`. Links that carry a scheme
+//! keeps the href as written, fragment included — except that a `file:` URL
+//! becomes the path it names — and the app splits off the fragment and
+//! scrolls to that heading after opening the file. Links to files that are
+//! not Markdown add `md-link-invalid`; links to Markdown files that do not
+//! exist add `md-link-missing`. Links that carry a scheme
 //! of their own (`http(s):`, `mailto:`, `tel:`, …) and fragment-only links
 //! stay anchors. Local images are inlined as `data:` URLs so the page works
 //! offline and in Quick Look — `<img src>` as well as every candidate of an
